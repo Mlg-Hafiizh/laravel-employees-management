@@ -4,12 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Laravel 8 (PHP ^7.3|^8.0) employee management app. It's a hybrid of two UI paradigms in the same codebase:
+Laravel 13 (PHP ^8.2) employee management app, incrementally upgraded from its original Laravel 8 baseline (8→9→10→11→12→13, one major version at a time). It's a hybrid of two UI paradigms in the same codebase:
 
 - **Backend/admin CRUD** (Countries, States, Cities, Departments, Users) — classic server-rendered Blade views with `Route::resource`, controllers in `app/Http/Controllers/Backend/`.
 - **Employees module** — a Vue 2 SPA (`vue-router`, history mode) mounted at `#app`, served by the catch-all route `Route::get('{any}', ...)` in [routes/web.php](routes/web.php), talking to a JSON API under `app/Http/Controllers/Api/` via `routes/api.php`.
 
-Database is **MySQL** (`DB_DATABASE=employees`), not PostgreSQL like the sibling projects in this monorepo.
+All of the above (resource routes + the catch-all) sit behind `Route::middleware('auth')` in [routes/web.php](routes/web.php) — only `/`, `/login`, `/register`, etc. are public. This was a bug fix: originally none of these routes had `auth` applied, so `layouts/main.blade.php`'s unconditional `Auth::user()->username` call fatally crashed (PHP 8's stricter null-property-access behavior) for any unauthenticated visitor instead of redirecting to login.
+
+Database is **PostgreSQL** (`DB_CONNECTION=pgsql`, `DB_DATABASE=laravel-employee-management`) — this was migrated off MySQL; unlike the sibling projects in this monorepo, this one now matches their Postgres convention.
+
+The app still uses the pre-Laravel-11 Kernel-based bootstrap structure (`app/Http/Kernel.php`, `app/Console/Kernel.php`, `app/Exceptions/Handler.php`, classic `bootstrap/app.php`) rather than the newer fluent `bootstrap/app.php` skeleton — Laravel 11+ keeps this fully backward-compatible, and it was deliberately not migrated during the version upgrades to keep each step minimal.
+
+**Known gap, not yet fixed:** `routes/api.php` (used by the Employees Vue SPA) has no auth middleware at all — `/api/employees/*` is fully open to unauthenticated requests, including destructive ones (`DELETE /api/employees/{id}`). Fixing this properly requires deciding on a token/session strategy (e.g. Sanctum) compatible with the Vue SPA's axios setup — flagged here rather than fixed unilaterally.
 
 ## Commands
 
@@ -28,13 +34,16 @@ npm run watch       # rebuild on change
 npm run hot         # HMR
 npm run prod         # production build
 
-# Tests (PHPUnit, not Pest)
+# Tests (PHPUnit 11, not Pest)
 php artisan test
 php artisan test --filter=TestName
 ./vendor/bin/phpunit --filter=TestName
+
+# Formatting (Pint was added during the Laravel 10 upgrade step)
+./vendor/bin/pint
 ```
 
-There is no linter/formatter configured (no Pint) — `.styleci.yml` implies StyleCI runs on push instead.
+`.styleci.yml` still exists from the pre-upgrade setup implying StyleCI on push, but `laravel/pint` is now also installed locally — running it for the first time will reformat the whole codebase to Laravel's default style, so treat that as a deliberate, separate change.
 
 ## Architecture
 
