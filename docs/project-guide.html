@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Management — As-Built Set</title>
+<style>
+  :root {
+    --paper: #f7f6f1;
+    --paper-raised: #ffffff;
+    --ink: #1f2b3d;
+    --ink-soft: #4a5872;
+    --blueline: #2f5fa8;
+    --blueline-soft: #a9c2e0;
+    --blueline-wash: #e7edf6;
+    --amber: #a3651f;
+    --amber-wash: #f6e8d5;
+    --green: #2f6f47;
+    --green-wash: #e0efe2;
+    --rule: #d8d4c6;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
+    --radius: 3px;
+  }
+  :root[data-theme="dark"] {
+    --paper: #0c2244;
+    --paper-raised: #103061;
+    --ink: #eaf1fb;
+    --ink-soft: #a9c2e0;
+    --blueline: #82b6ff;
+    --blueline-soft: #3a5a8c;
+    --blueline-wash: #163864;
+    --amber: #e8ac6c;
+    --amber-wash: #3a2c15;
+    --green: #8ad7a3;
+    --green-wash: #133924;
+    --rule: #2a4e80;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0c2244;
+      --paper-raised: #103061;
+      --ink: #eaf1fb;
+      --ink-soft: #a9c2e0;
+      --blueline: #82b6ff;
+      --blueline-soft: #3a5a8c;
+      --blueline-wash: #163864;
+      --amber: #e8ac6c;
+      --amber-wash: #3a2c15;
+      --green: #8ad7a3;
+      --green-wash: #133924;
+      --rule: #2a4e80;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  a { color: var(--blueline); }
+  :focus-visible { outline: 2px solid var(--blueline); outline-offset: 2px; }
+
+  /* ---------- theme toggle ---------- */
+  .theme-toggle {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 20;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--blueline); border-color: var(--blueline-soft); }
+
+  /* ---------- title block ---------- */
+  .titleblock {
+    border-bottom: 2px solid var(--ink);
+    padding: 2.5rem clamp(1.25rem, 4vw, 3rem) 1.5rem;
+    background:
+      linear-gradient(var(--blueline-wash) 1px, transparent 1px) 0 0 / 100% 28px,
+      var(--paper);
+  }
+  .titleblock-inner { max-width: 62rem; margin: 0 auto; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blueline);
+  }
+  h1.project-title {
+    font-family: var(--mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    margin: 0.35rem 0 0.75rem;
+    text-wrap: balance;
+  }
+  .titleblock-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .meta-item .label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  .meta-item .value { font-size: 0.92rem; }
+  .revline {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    margin-top: 1rem;
+  }
+  .revline b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- layout ---------- */
+  .layout {
+    max-width: 76rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 0;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  nav.index {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding: 2rem 1rem 2rem 1.5rem;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  @media (max-width: 900px) {
+    nav.index { position: static; max-height: none; padding: 1.5rem 1.25rem 0; }
+  }
+  nav.index .label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.6rem;
+  }
+  nav.index ol { list-style: none; margin: 0; padding: 0; }
+  nav.index li { border-left: 2px solid var(--rule); }
+  nav.index a {
+    display: block;
+    padding: 0.4rem 0 0.4rem 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+  nav.index a:hover { color: var(--blueline); }
+  nav.index .num { color: var(--blueline); margin-right: 0.4em; }
+
+  main { padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem; }
+
+  section.sheet {
+    padding: 2.75rem 0;
+    border-bottom: 1px solid var(--rule);
+    scroll-margin-top: 1rem;
+  }
+  section.sheet:last-child { border-bottom: none; }
+
+  .sheet-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin-bottom: 1.4rem;
+  }
+  .sheet-num {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--blueline);
+    border: 1px solid var(--blueline-soft);
+    border-radius: var(--radius);
+    padding: 0.15rem 0.5rem;
+    background: var(--blueline-wash);
+    white-space: nowrap;
+  }
+  h2.sheet-title {
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 1.25rem;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .sheet-dek {
+    max-width: 44rem;
+    color: var(--ink-soft);
+    margin: -0.6rem 0 1.6rem;
+  }
+
+  h3 {
+    font-family: var(--mono);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+    margin: 2rem 0 0.8rem;
+  }
+  p { max-width: 42rem; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--blueline-wash);
+    color: var(--blueline);
+    padding: 0.05em 0.35em;
+    border-radius: var(--radius);
+  }
+
+  /* ---------- chips ---------- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .chip-protected { background: var(--green-wash); color: var(--green); border-color: var(--green); }
+  .chip-public { background: var(--blueline-wash); color: var(--blueline); border-color: var(--blueline-soft); }
+  .chip-open { background: var(--amber-wash); color: var(--amber); border-color: var(--amber); }
+
+  /* ---------- wiring diagram ---------- */
+  .diagram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin: 1.5rem 0 0.5rem;
+  }
+  @media (max-width: 640px) { .diagram { grid-template-columns: 1fr; } }
+  .lane {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem 1.2rem;
+    background: var(--paper-raised);
+  }
+  .lane .lane-title {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blueline);
+    margin-bottom: 0.8rem;
+  }
+  .node {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--blueline-soft);
+    border-radius: var(--radius);
+    margin-bottom: 0.55rem;
+    position: relative;
+  }
+  .node.gate { border-color: var(--green); color: var(--green); }
+  .node.open { border-color: var(--amber); color: var(--amber); }
+  .node:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.6rem;
+    width: 1px;
+    height: 0.55rem;
+    background: var(--rule);
+  }
+
+  /* ---------- controller cards ---------- */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 1rem;
+    margin: 1.2rem 0;
+  }
+  .ccard {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    padding: 1rem 1.1rem 1.1rem;
+  }
+  .ccard .cname {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.86rem;
+    margin-bottom: 0.4rem;
+  }
+  .ccard .cwhat { font-size: 0.87rem; color: var(--ink-soft); margin-bottom: 0.7rem; }
+  .ccard .cmeta { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.55rem; }
+  .ccard ul.methods { list-style: none; margin: 0.5rem 0 0; padding: 0; font-family: var(--mono); font-size: 0.76rem; }
+  .ccard ul.methods li { color: var(--ink-soft); padding: 0.12rem 0; }
+  .ccard ul.methods li b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- route table ---------- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); margin: 1.2rem 0; }
+  table.routes { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 34rem; }
+  table.routes th, table.routes td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.routes th {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--blueline-wash);
+  }
+  table.routes td.path, table.routes td.method { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  table.routes tr:last-child td { border-bottom: none; }
+  .method-get { color: var(--blueline); }
+  .method-post { color: var(--green); }
+  .method-put { color: var(--amber); }
+  .method-delete { color: #b23b3b; }
+  :root[data-theme="dark"] .method-delete { color: #ff9a9a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .method-delete { color: #ff9a9a; }
+  }
+
+  /* ---------- diagram: hierarchy ---------- */
+  .chain {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin: 1.1rem 0 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+  }
+  .chain .box {
+    border: 1px solid var(--blueline-soft);
+    border-radius: var(--radius);
+    padding: 0.5rem 0.9rem;
+    background: var(--blueline-wash);
+    color: var(--blueline);
+  }
+  .chain .arrow { color: var(--ink-soft); }
+
+  /* ---------- scenario list ---------- */
+  .scenario {
+    border-left: 2px solid var(--blueline-soft);
+    padding: 0.2rem 0 0.2rem 1rem;
+    margin: 1.2rem 0;
+  }
+  .scenario .swhat { font-weight: 600; margin-bottom: 0.3rem; }
+  .scenario ol { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+  .scenario li { margin-bottom: 0.25rem; font-size: 0.93rem; }
+  .scenario code { white-space: nowrap; }
+
+  /* ---------- callout ---------- */
+  .callout {
+    border: 1px solid var(--amber);
+    background: var(--amber-wash);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+    max-width: 44rem;
+  }
+  .callout .ctitle {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.4rem;
+  }
+  .callout p { margin: 0.3rem 0; }
+
+  .kv { display: grid; grid-template-columns: 9rem 1fr; gap: 0.4rem 1rem; max-width: 34rem; font-size: 0.9rem; margin: 1rem 0; }
+  .kv dt { font-family: var(--mono); color: var(--ink-soft); font-size: 0.8rem; }
+  .kv dd { margin: 0; }
+
+  footer.colophon {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 3rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">Toggle theme</button>
+
+<div class="titleblock">
+  <div class="titleblock-inner">
+    <div class="kicker">As-Built Documentation Set</div>
+    <h1 class="project-title">Laravel Employee Management</h1>
+    <div class="titleblock-meta">
+      <div class="meta-item"><span class="label">Framework</span><span class="value">Laravel 13 · PHP 8.2+</span></div>
+      <div class="meta-item"><span class="label">Database</span><span class="value">PostgreSQL — laravel-employee-management</span></div>
+      <div class="meta-item"><span class="label">Frontend</span><span class="value">Blade + Vue 2 (SPA module)</span></div>
+      <div class="meta-item"><span class="label">Build</span><span class="value">Laravel Mix, PHPUnit 11</span></div>
+    </div>
+    <div class="revline">
+      <b>Revision history —</b> incrementally upgraded Laravel 8 → 9 → 10 → 11 → 12 → 13, one major version at a time, database migrated MySQL → PostgreSQL, and a route-level auth gap fixed along the way (see Sheet&nbsp;07).
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="index" aria-label="Sheet index">
+    <div class="label">Sheet index</div>
+    <ol>
+      <li><a href="#s01"><span class="num">01</span>Overview</a></li>
+      <li><a href="#s02"><span class="num">02</span>What you can do</a></li>
+      <li><a href="#s03"><span class="num">03</span>Backend controllers</a></li>
+      <li><a href="#s04"><span class="num">04</span>Employees module</a></li>
+      <li><a href="#s05"><span class="num">05</span>Data model</a></li>
+      <li><a href="#s06"><span class="num">06</span>Route map</a></li>
+      <li><a href="#s07"><span class="num">07</span>Known gaps</a></li>
+      <li><a href="#s08"><span class="num">08</span>Making changes</a></li>
+      <li><a href="#s09"><span class="num">09</span>Running it locally</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <section class="sheet" id="s01">
+      <div class="sheet-head"><span class="sheet-num">SHEET 01</span><h2 class="sheet-title">Overview</h2></div>
+      <p class="sheet-dek">One codebase, two front ends. Everything under <code>Backend\</code> is a classic server-rendered admin panel; everything under the Employees module is a small single-page app talking to a JSON API.</p>
+
+      <p>Visiting the site, you're always in one of two worlds. A request for <code>/countries</code>, <code>/departments</code>, <code>/users</code>, etc. is handled entirely by Laravel: a controller queries the database and hands Blade a view. A request for <code>/employees</code> (or literally anything else unmatched) instead returns one static Blade shell that boots a Vue 2 app, which then talks to <code>/api/employees/*</code> over axios for all of its data. Both worlds share the same login session and the same Bootstrap-based visual theme (<code>layouts/main.blade.php</code>).</p>
+
+      <h3>Request wiring</h3>
+      <div class="diagram">
+        <div class="lane">
+          <div class="lane-title">Admin CRUD (Blade)</div>
+          <div class="node">Browser → <code>GET /countries</code></div>
+          <div class="node gate">auth middleware</div>
+          <div class="node"><code>Backend\CountryController</code></div>
+          <div class="node">Blade view, rendered server-side</div>
+        </div>
+        <div class="lane">
+          <div class="lane-title">Employees SPA</div>
+          <div class="node">Browser → any unmatched path</div>
+          <div class="node gate">auth middleware</div>
+          <div class="node">Vue app boots, mounts <code>#app</code></div>
+          <div class="node open">axios → <code>/api/employees/*</code> (no auth check)</div>
+        </div>
+      </div>
+      <p style="font-size:0.85rem; color:var(--ink-soft);">The amber node is a deliberate flag, not a mistake in this diagram — see Sheet 07.</p>
+    </section>
+
+    <section class="sheet" id="s02">
+      <div class="sheet-head"><span class="sheet-num">SHEET 02</span><h2 class="sheet-title">What you can do</h2></div>
+      <p class="sheet-dek">A tour of the app as someone using it, not reading its source.</p>
+
+      <h3>Sign in</h3>
+      <p><code>/login</code> and <code>/register</code> are the only pages open to a guest (plus password reset and email verification). Registration asks for a username, first/last name, email, and password — there's no invite flow or role selection; anyone who can reach <code>/register</code> can create an admin account.</p>
+
+      <h3>Manage reference data</h3>
+      <p>Four simple list-create-edit-delete screens, each reachable from the sidebar once logged in:</p>
+      <div class="kv">
+        <dt>Countries</dt><dd>name + country code. Searchable by either.</dd>
+        <dt>States</dt><dd>belongs to a country, picked from a dropdown.</dd>
+        <dt>Cities</dt><dd>belongs to a state, picked from a dropdown.</dd>
+        <dt>Departments</dt><dd>just a name — the simplest module.</dd>
+      </div>
+
+      <h3>Manage users</h3>
+      <p>The Users screen is the same list-create-edit-delete pattern, plus one extra action: a password-reset form per user (<code>/users/{user}/change-password</code>) that doesn't require the current password. You can't delete your own account — the controller checks the ID and bounces you back with a message instead.</p>
+
+      <h3>Manage employees</h3>
+      <p>The Employees screen is the Vue app: a searchable, department-filterable table, with Create and Edit forms that use cascading dropdowns — pick a country, its states load; pick a state, its cities load — plus two date pickers for birthdate and hire date.</p>
+    </section>
+
+    <section class="sheet" id="s03">
+      <div class="sheet-head"><span class="sheet-num">SHEET 03</span><h2 class="sheet-title">Backend controllers</h2></div>
+      <p class="sheet-dek">All five live in <code>app/Http/Controllers/Backend/</code> and follow one repeating shape, so once you understand one you understand all of them.</p>
+
+      <p>The shape: <code>index()</code> lists everything, or filters by a <code>?search=</code> query string on a text column; <code>create()</code> hands the form any dropdown data it needs; <code>store()</code> validates via a dedicated <code>*StoreRequest</code> and redirects back to the index with a flash <code>message</code>; <code>edit()</code> / <code>update()</code> / <code>destroy()</code> mirror that same redirect-with-message pattern.</p>
+
+      <div class="card-grid">
+        <div class="ccard">
+          <div class="cname">CountryController</div>
+          <div class="cmeta"><span class="chip chip-protected">web · auth</span></div>
+          <div class="cwhat">The simplest of the five — no dependent dropdown data, searches by name or country code.</div>
+        </div>
+        <div class="ccard">
+          <div class="cname">StateController</div>
+          <div class="cmeta"><span class="chip chip-protected">web · auth</span></div>
+          <div class="cwhat">Its create/edit forms also load the full country list, so you can assign each state to a country.</div>
+        </div>
+        <div class="ccard">
+          <div class="cname">CityController</div>
+          <div class="cmeta"><span class="chip chip-protected">web · auth</span></div>
+          <div class="cwhat">Same pattern one level down: forms load the state list to assign each city to a state.</div>
+        </div>
+        <div class="ccard">
+          <div class="cname">DepartmentController</div>
+          <div class="cmeta"><span class="chip chip-protected">web · auth</span></div>
+          <div class="cwhat">No relations at all — just a name field. The template every other controller elaborates on.</div>
+        </div>
+        <div class="ccard">
+          <div class="cname">UserController</div>
+          <div class="cmeta"><span class="chip chip-protected">web · auth</span></div>
+          <div class="cwhat">Hashes the password on create, refuses to let you delete the account you're logged in as.</div>
+          <ul class="methods"><li><b>destroy</b> — guarded by <code>auth()->user()->id == $user->id</code></li></ul>
+        </div>
+        <div class="ccard">
+          <div class="cname">ChangePasswordController</div>
+          <div class="cmeta"><span class="chip chip-protected">web · auth</span></div>
+          <div class="cwhat">A one-off, non-resourceful controller — a single <code>change_password()</code> action, not a full CRUD set.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet" id="s04">
+      <div class="sheet-head"><span class="sheet-num">SHEET 04</span><h2 class="sheet-title">Employees module — Vue SPA + API</h2></div>
+      <p class="sheet-dek">The one part of the app that isn't classic Laravel MVC.</p>
+
+      <div class="card-grid">
+        <div class="ccard">
+          <div class="cname">EmployeeController <span style="color:var(--ink-soft); font-weight:400;">(Api\)</span></div>
+          <div class="cmeta"><span class="chip chip-open">api · no auth</span></div>
+          <div class="cwhat">Standard apiResource. Index accepts <code>?search=</code> (matches first or last name) or <code>?department_id=</code>.</div>
+          <ul class="methods">
+            <li><b>index</b> → EmployeeResource collection (nested country/state/city/department objects)</li>
+            <li><b>show</b> → EmployeeSingleResource (flat *_id fields, shaped for edit forms)</li>
+            <li><b>store / update</b> → validated by EmployeeStoreRequest</li>
+            <li><b>destroy</b> → deletes, no ownership or role check</li>
+          </ul>
+        </div>
+        <div class="ccard">
+          <div class="cname">EmployeeDataController <span style="color:var(--ink-soft); font-weight:400;">(Api\)</span></div>
+          <div class="cmeta"><span class="chip chip-open">api · no auth</span></div>
+          <div class="cwhat">Pure lookup endpoints that feed the Create/Edit form's cascading dropdowns.</div>
+          <ul class="methods">
+            <li><code>GET /employees/countries</code></li>
+            <li><code>GET /employees/{country}/states</code></li>
+            <li><code>GET /employees/{state}/cities</code></li>
+            <li><code>GET /employees/departments</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>On the Vue side</h3>
+      <p><code>resources/js/app.js</code> registers the <code>employees-index</code> component and boots <code>vue-router</code> in history mode with three routes, defined in <code>resources/js/routes.js</code>:</p>
+      <div class="tablewrap">
+        <table class="routes">
+          <thead><tr><th>Path</th><th>Component</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td class="path">/employees</td><td class="path">Index.vue</td><td>Table + search box + department filter, watches both and refetches on change.</td></tr>
+            <tr><td class="path">/employees/create</td><td class="path">Create.vue</td><td>Cascading Country → State → City selects, two date pickers, posts to the API.</td></tr>
+            <tr><td class="path">/employees/:id</td><td class="path">Edit.vue</td><td>Same form pre-filled from EmployeeSingleResource, puts to the API.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sheet" id="s05">
+      <div class="sheet-head"><span class="sheet-num">SHEET 05</span><h2 class="sheet-title">Data model</h2></div>
+      <p class="sheet-dek">The one relationship worth internalizing before you touch employee data.</p>
+
+      <h3>Location hierarchy</h3>
+      <div class="chain">
+        <span class="box">Country</span><span class="arrow">→ hasMany →</span>
+        <span class="box">State</span><span class="arrow">→ hasMany →</span>
+        <span class="box">City</span>
+      </div>
+      <p><code>Employee</code> does <em>not</em> derive its country/state from its city — it stores <code>country_id</code>, <code>state_id</code>, <code>city_id</code>, and <code>department_id</code> as four independent foreign keys. If you write a query or a migration that touches employee location data, remember all three can in theory disagree with each other; nothing in the schema enforces that a stored <code>state_id</code> actually belongs to the stored <code>country_id</code>.</p>
+
+      <h3>Employee fields</h3>
+      <p><code>first_name</code>, <code>middle_name</code>, <code>last_name</code>, <code>address</code>, <code>zip_code</code>, <code>birthdate</code>, <code>date_hired</code> (both cast to <code>Y-m-d</code>), plus the four foreign keys above. All are marked <code>required</code> in <code>EmployeeStoreRequest</code> — there are no optional fields on this model today.</p>
+    </section>
+
+    <section class="sheet" id="s06">
+      <div class="sheet-head"><span class="sheet-num">SHEET 06</span><h2 class="sheet-title">Route map</h2></div>
+      <p class="sheet-dek">Everything reachable, and what stands between a visitor and it.</p>
+
+      <div class="tablewrap">
+        <table class="routes">
+          <thead><tr><th>Method</th><th>Path</th><th>Handler</th><th>Access</th></tr></thead>
+          <tbody>
+            <tr><td class="method method-get">GET</td><td class="path">/</td><td>welcome view</td><td><span class="chip chip-public">public</span></td></tr>
+            <tr><td class="method method-get">GET/POST</td><td class="path">/login, /register, /password/*</td><td>Laravel UI auth scaffolding</td><td><span class="chip chip-public">public</span></td></tr>
+            <tr><td class="method method-get">GET</td><td class="path">/home</td><td>HomeController</td><td><span class="chip chip-protected">auth</span></td></tr>
+            <tr><td class="method">ALL</td><td class="path">/countries, /states, /cities, /departments, /users</td><td>Backend\* resource controllers</td><td><span class="chip chip-protected">auth</span></td></tr>
+            <tr><td class="method method-post">POST</td><td class="path">/users/{user}/change-password</td><td>ChangePasswordController</td><td><span class="chip chip-protected">auth</span></td></tr>
+            <tr><td class="method method-get">GET</td><td class="path">{any} (catch-all)</td><td>employees.index view</td><td><span class="chip chip-protected">auth</span></td></tr>
+            <tr><td class="method method-get">GET</td><td class="path">/api/user</td><td>current user</td><td><span class="chip chip-protected">auth:api</span></td></tr>
+            <tr><td class="method method-get">GET</td><td class="path">/api/employees, /api/employees/*, /api/employees/departments</td><td>EmployeeDataController</td><td><span class="chip chip-open">open</span></td></tr>
+            <tr><td class="method">ALL</td><td class="path">/api/employees[/{id}]</td><td>EmployeeController</td><td><span class="chip chip-open">open</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sheet" id="s07">
+      <div class="sheet-head"><span class="sheet-num">SHEET 07</span><h2 class="sheet-title">Known gaps</h2></div>
+      <p class="sheet-dek">Two issues found while upgrading this app across five major Laravel versions. One is fixed; one is flagged, deliberately not fixed unilaterally.</p>
+
+      <h3 style="color:var(--green);">Fixed — guest crash on every admin page</h3>
+      <p>Originally, none of the resource routes or the employees catch-all carried <code>auth</code> middleware — only <code>/home</code> did. <code>layouts/main.blade.php</code> unconditionally calls <code>Auth::user()->username</code>, so any signed-out visitor hitting <code>/countries</code>, <code>/employees</code>, etc. got a hard crash instead of a redirect to login. PHP 7 silently swallowed that as a warning; PHP 8 (required from the Laravel 9 step onward) turns it into a fatal error, which is what surfaced it. Fixed by wrapping those routes in <code>Route::middleware('auth')->group(...)</code> in <code>routes/web.php</code>.</p>
+
+      <div class="callout">
+        <div class="ctitle">Open — the API has no auth at all</div>
+        <p><code>routes/api.php</code> carries no middleware. Every endpoint the Vue SPA calls, including <code>DELETE /api/employees/{id}</code>, is reachable by anyone who can send an HTTP request — logged in or not, from the browser or from <code>curl</code>.</p>
+        <p>Not fixed here because it's a design decision, not a typo: the SPA's axios calls don't currently send a bearer token or CSRF-protected session header for the API guard, so wiring in something like Sanctum means deciding how the SPA authenticates, not just adding a middleware line.</p>
+      </div>
+    </section>
+
+    <section class="sheet" id="s08">
+      <div class="sheet-head"><span class="sheet-num">SHEET 08</span><h2 class="sheet-title">Making changes</h2></div>
+      <p class="sheet-dek">Where a few common asks actually land in the code.</p>
+
+      <div class="scenario">
+        <div class="swhat">Add a field to Employee (e.g. "phone number")</div>
+        <ol>
+          <li>New migration adding the column</li>
+          <li><code>$fillable</code> in <code>app/Models/Employee.php</code></li>
+          <li><code>rules()</code> in <code>EmployeeStoreRequest</code></li>
+          <li><code>toArray()</code> in both <code>EmployeeResource</code> and <code>EmployeeSingleResource</code></li>
+          <li>A form field in <code>Create.vue</code> and <code>Edit.vue</code></li>
+        </ol>
+      </div>
+
+      <div class="scenario">
+        <div class="swhat">Add a new admin module (e.g. "Job Titles"), mirroring Departments</div>
+        <ol>
+          <li>Migration + model</li>
+          <li>New <code>Backend\JobTitleController</code> copying DepartmentController's shape</li>
+          <li>A <code>JobTitleStoreRequest</code></li>
+          <li><code>resources/views/jobtitles/{index,create,edit}.blade.php</code></li>
+          <li><code>Route::resource('jobtitles', ...)</code> inside the existing <code>auth</code> group in <code>routes/web.php</code></li>
+        </ol>
+      </div>
+
+      <div class="scenario">
+        <div class="swhat">Change the shared page chrome (sidebar, topbar, colors)</div>
+        <ol>
+          <li><code>resources/views/layouts/main.blade.php</code> — used by every admin view and the employees SPA shell</li>
+          <li><code>resources/sass/app.scss</code> + <code>_variables.scss</code>, compiled by <code>npm run watch</code></li>
+        </ol>
+      </div>
+
+      <div class="scenario">
+        <div class="swhat">Lock down the API</div>
+        <ol>
+          <li>Decide the auth model for the SPA (session cookie via Sanctum's SPA mode is the natural fit since it's same-origin)</li>
+          <li>Apply the guard as middleware in <code>routes/api.php</code></li>
+          <li>Update axios calls in the Vue components if a header or cookie needs to be sent explicitly</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sheet" id="s09">
+      <div class="sheet-head"><span class="sheet-num">SHEET 09</span><h2 class="sheet-title">Running it locally</h2></div>
+      <p class="sheet-dek">What's already configured, and the commands that touch it.</p>
+
+      <div class="kv">
+        <dt>Database</dt><dd>PostgreSQL, <code>laravel-employee-management</code>, already migrated (8 tables)</dd>
+        <dt>.env</dt><dd>present, <code>APP_KEY</code> generated, <code>DB_CONNECTION=pgsql</code></dd>
+        <dt>Frontend build</dt><dd>Laravel Mix, not Vite — <code>npm run watch</code> for live rebuilds</dd>
+        <dt>Formatter</dt><dd><code>laravel/pint</code> is installed but hasn't been run — its first run reformats the whole codebase</dd>
+      </div>
+
+      <div class="tablewrap">
+        <table class="routes">
+          <tbody>
+            <tr><td class="path">composer install &amp;&amp; npm install</td><td>install PHP + JS dependencies</td></tr>
+            <tr><td class="path">php artisan serve</td><td>start the backend dev server</td></tr>
+            <tr><td class="path">npm run watch</td><td>rebuild JS/CSS on change</td></tr>
+            <tr><td class="path">php artisan migrate</td><td>apply any new migrations</td></tr>
+            <tr><td class="path">php artisan test</td><td>run the PHPUnit suite</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="colophon">
+  Reference: full detail lives in the repository's CLAUDE.md. This sheet set is a snapshot, not a substitute for reading the diff.
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var stored = localStorage.getItem('guide-theme');
+    if (stored) root.setAttribute('data-theme', stored);
+    btn.addEventListener('click', function () {
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var current = root.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
+      var next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('guide-theme', next);
+    });
+  })();
+</script>
+
+</body>
+</html>
